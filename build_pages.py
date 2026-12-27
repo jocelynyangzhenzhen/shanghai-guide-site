@@ -26,7 +26,8 @@ PAGES.append(dict(
     slug="shanghai-layover-tour",
     label="Layover Tour",
     title="Shanghai Layover Tour | Pudong &amp; Hongqiao Connections",
-    desc="Private Shanghai layover tours from Pudong (PVG) and Hongqiao (SHA) airports with a licensed English speaking guide. Plans for 4 to 12 hour connections, visa-free transit explained.",
+    desc="Private Shanghai layover tours from Pudong (PVG) or Hongqiao (SHA) with a licensed English guide, for 4-12 hour connections and visa-free transit.",
+    photo=("assets/services/airport.jpg", 800, 516, "Airport transfer fleet"),
     h1="Shanghai Layover Tour<br>Pudong &amp; Hongqiao",
     sub="A licensed guide and a private car between flights",
     sub2="Plans sized to your connection · 4 to 12 hours · 8 languages · airport pickup included on request",
@@ -135,6 +136,7 @@ PAGES.append(dict(
     label="Guide Cost",
     title="What a Private Shanghai Tour Guide Costs",
     desc="How private Shanghai tour guide pricing works: language, hours, group size, vehicle and inclusions. No fixed daily rate, every tour quoted individually.",
+    photo=("assets/services/plan.jpg", 800, 533, "Planning a custom Shanghai itinerary"),
     h1="What a Private<br>Shanghai Tour Guide Costs",
     sub="No fixed daily rate. One quote built around your day",
     sub2="Language · hours · group size · vehicle · tickets and meals · explained before you commit",
@@ -254,11 +256,17 @@ def body_for(p):
 </section>''' % (p["h1"], p["sub"], p["sub2"], "".join("<i>%s</i>" % t for t in p["tags"]))
 
     out = [hero]
-    for title, kicker, lead, items in p["sections"]:
+    for idx, (title, kicker, lead, items) in enumerate(p["sections"]):
         grids = "feat-grid" if items[0][0] == "feat" else ("route-grid" if items[0][0] == "route" else "")
         inner = "".join(block(*it) for it in items)
         if grids:
             inner = '<div class="%s">%s</div>' % (grids, inner)
+        photo_html = ""
+        if idx == 0 and p.get("photo"):
+            src, w, h, alt = p["photo"]
+            photo_html = ('<img class="photo" src="%s" width="%s" height="%s" loading="lazy" '
+                          'alt="%s" decoding="async">\n    ' % (src, w, h, alt))
+        body_inner = photo_html + inner
         out.append('''<section>
   <div class="wrap">
     <div class="sec-head">
@@ -268,7 +276,7 @@ def body_for(p):
     </div>
     %s
   </div>
-</section>''' % (kicker, title, lead, inner))
+</section>''' % (kicker, title, lead, body_inner))
 
     faq_inner = "".join(block("faq", q, a) for q, a in p["faqs"])
     out.append('''<section id="faq">
